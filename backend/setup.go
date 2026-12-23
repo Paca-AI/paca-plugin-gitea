@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"net/url"
 	"strings"
 
 	gp "github.com/Paca-AI/plugin-sdk-go/gitprovider"
@@ -111,7 +112,11 @@ func (p *gtProvider) CompleteIdentitySetup(_ context.Context, req gp.CompleteSet
 	}
 	// A token's scopes cannot be listed, so probe the two areas by reading them;
 	// a token that can read but not write is found at the first write.
-	for _, probe := range []string{"/repos/search?limit=1", "/repos/issues/search?limit=1&type=issues"} {
+	// The issue search is limited to the account's own repositories: across the
+	// whole instance it takes far longer than a plugin call may run (about 30s
+	// on codeberg.org).
+	issues := "/repos/issues/search?limit=1&type=issues&owner=" + url.QueryEscape(user.name())
+	for _, probe := range []string{"/repos/search?limit=1", issues} {
 		var ignored any
 		if err := validateToken(api, probe, &ignored); err != nil {
 			return gp.Identity{}, err

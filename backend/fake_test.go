@@ -408,6 +408,10 @@ func (f *fakeForge) serve(method, rawURL string, headers map[string]string, body
 	case path == "/user":
 		return reply(200, obj{"id": 77, "login": fakeUsername, "full_name": "Paca Bot"})
 	case path == "/repos/issues/search":
+		// Unscoped, this search outlasts a plugin call on codeberg.org.
+		if q.Get("owner") == "" {
+			return reply(500, obj{"message": "search not limited to an owner"})
+		}
 		return reply(200, []obj{})
 	case path == "/repos/search":
 		var out []obj
