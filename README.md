@@ -4,8 +4,8 @@ Gitea and Forgejo provider for Paca's platform-neutral Git integration (`gitprov
 
 Paca core owns repositories, project links, identities, pull requests, triggers, agent runs and audit. This plugin only adapts Gitea and Forgejo to the provider SPI: access-token identities, repository listing, git and API credentials, webhooks, and the pull request, issue, branch and CI operations.
 
-> [!WARNING]
-> **Not yet tested against a real server.** The tests run against a fake Gitea and Forgejo written from the source and API of Gitea 1.27.3 and Forgejo 17.0.4. Try it on a test repository first.
+> [!NOTE]
+> Tested on Codeberg (Forgejo 17). Not yet tested on a Gitea server. See [What has been tested](#what-has-been-tested).
 
 | | |
 |---|---|
@@ -13,6 +13,15 @@ Paca core owns repositories, project links, identities, pull requests, triggers,
 | **Version** | `0.1.0` |
 | **Minimum Paca version** | `minCoreVersion` **v0.20.0** |
 | **SPI** | `gitprovider.v1` |
+
+> [!IMPORTANT]
+> Paca gives `ENCRYPTION_KEY` only to plugins on its allowlist, and this plugin is
+> not on the default one. Set this on the Paca API (it replaces the default, so
+> keep the other entries):
+>
+> ```
+> PLUGINS_ENCRYPTION_KEY_ALLOWLIST=com.paca.github,com.paca.gitlab,com.paca.smtp,com.paca.webhook,com.paca.gitea
+> ```
 
 ## Server versions
 
@@ -79,6 +88,25 @@ Limits to check:
 - If your server changed `WORK_IN_PROGRESS_PREFIXES`, drafts are not recognised or set correctly.
 - Code search, reactions and access grants are not available.
 - Removing a connection forgets the tokens in Paca; revoke them on the server too.
+
+## What has been tested
+
+Against Codeberg (Forgejo 17), with a private repository:
+
+- Connecting with a token, linking and unlinking a repository, webhook registration, delivery and removal.
+- Creating a branch from a task; opening a pull request (also as a draft), editing its title, squash merging; linking a pull request to its task by ID.
+- Reading pull requests, changed files, diff, reviews, review threads, comments, issues and files; the list of checks.
+- Commenting, reviewing with an inline comment, replying to a thread, adding labels and assignees.
+- Git read and write credentials are issued.
+- Resolving threads and code search answer that they are not supported.
+
+Not yet tested on a live server:
+
+- **Gitea** (any version) and self-hosted instances. The automated tests cover both forges with a fake server.
+- Agent triggers. Events made by the connection's own account are ignored, so this needs a second account.
+- Approving, requesting changes and requesting reviewers, which also need a second account.
+- CI results, job logs, re-runs and the CI-failure trigger: the test job never got a runner.
+- Merge and rebase merge methods, agent status on a commit, issue events.
 
 ## Development
 
